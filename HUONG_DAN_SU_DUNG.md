@@ -6,29 +6,58 @@
 - Website không có giỏ hàng hoặc nút đặt mua. Khách cần mua hàng vui lòng gọi hotline **0901 234 567**.
 - Quản trị viên đăng nhập để quản lý sản phẩm, giá, trạng thái hiển thị và danh mục.
 
-## 2. Chuẩn bị lần đầu
+## 2. Cài Docker và chạy MySQL
 
-Cần cài đặt .NET 10 SDK và MySQL Server. Dự án mặc định kết nối MySQL ở `localhost:3306`, database `webnoithat`, tài khoản `root`.
+Cài [Docker Desktop cho Windows](https://docs.docker.com/desktop/setup/install/windows-install/) rồi mở Docker Desktop, chờ trạng thái engine chạy. Docker Desktop có sẵn Docker Compose nên không cần cài Compose riêng. Dự án dùng image MySQL chính thức phiên bản `8.4`.
 
-### Cấu hình thông tin riêng trên máy
-
-Không ghi mật khẩu thật vào `appsettings.json`. Mở PowerShell tại thư mục dự án `WebNoiThat` rồi lưu cấu hình vào .NET User Secrets:
+Mở PowerShell tại thư mục gốc repository `E:\WebNoiThat`:
 
 ```powershell
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=webnoithat;User ID=root;Password=MAT_KHAU_MYSQL;"
-dotnet user-secrets set "Admin:Username" "admin"
-dotnet user-secrets set "Admin:Password" "MAT_KHAU_ADMIN_MOI"
+Copy-Item .env.example .env
+notepad .env
 ```
 
-Thay `MAT_KHAU_MYSQL` và `MAT_KHAU_ADMIN_MOI` bằng giá trị của bạn. Nếu MySQL dùng cổng khác `3306`, sửa `Port` theo cấu hình máy chủ.
+Trong file `.env`, thay `MYSQL_ROOT_PASSWORD` và `MYSQL_PASSWORD` bằng mật khẩu riêng. Giữ database `webnoithat`, user `webnoithat_app`; `.env` đã được Git bỏ qua.
 
-Đảm bảo dịch vụ MySQL đang chạy. Trên Windows có thể mở PowerShell bằng quyền Administrator và chạy:
+Khởi động MySQL container:
 
 ```powershell
-Start-Service MySQL80
+docker compose up -d
+docker compose ps
+docker compose logs -f mysql
 ```
 
-Tài khoản MySQL cần quyền tạo database. Khi ứng dụng chạy lần đầu, chương trình tạo database/schema cần thiết và thêm một số danh mục cùng sản phẩm mẫu nếu danh mục chưa có dữ liệu.
+Lần đầu Docker cần tải image và khởi tạo database; đợi log báo MySQL sẵn sàng. Nhấn `Ctrl+C` để thoát theo dõi log, container vẫn chạy nền. Có thể mở MySQL client trong container để kiểm tra:
+
+```powershell
+docker compose exec mysql mysql -u webnoithat_app -p webnoithat
+```
+
+Nhập mật khẩu `MYSQL_PASSWORD` khi được hỏi; gõ `exit` để thoát client.
+
+Compose mặc định mở cổng máy chủ `3306`. Nếu cổng đó đang bị MySQL cài trực tiếp trên Windows chiếm, đổi `MYSQL_PORT` trong `.env` thành `3307` và dùng cổng `3307` ở chuỗi kết nối bên dưới.
+
+### Nối website với MySQL container
+
+Không ghi mật khẩu thật vào `appsettings.json`. Tại PowerShell ở thư mục gốc repository, đặt chuỗi kết nối vào .NET User Secrets của dự án:
+
+```powershell
+dotnet user-secrets set --project .\WebNoiThat\WebNoiThat.csproj "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=webnoithat;User ID=webnoithat_app;Password=MAT_KHAU_APP_TRONG_ENV;"
+dotnet user-secrets set --project .\WebNoiThat\WebNoiThat.csproj "Admin:Username" "admin"
+dotnet user-secrets set --project .\WebNoiThat\WebNoiThat.csproj "Admin:Password" "MAT_KHAU_ADMIN_MOI"
+```
+
+Thay `MAT_KHAU_APP_TRONG_ENV` bằng đúng giá trị `MYSQL_PASSWORD` trong `.env`. Nếu đổi `MYSQL_PORT`, sửa `Port` trong lệnh kết nối cho khớp. Lần đầu website kết nối thành công, ứng dụng tự tạo bảng và thêm danh mục cùng sản phẩm mẫu nếu database chưa có danh mục.
+
+MySQL image dùng named volume `mocan_mysql_data`, vì vậy dữ liệu còn lại sau khi dừng/xóa container. Dừng MySQL mà vẫn giữ dữ liệu bằng:
+
+```powershell
+docker compose down
+```
+
+Để chạy lại, dùng `docker compose up -d`. Không thêm `-v` vào lệnh `down` nếu muốn giữ database.
+
+Các biến mật khẩu trong `.env` chỉ được dùng khi MySQL khởi tạo volume lần đầu. Nếu sửa mật khẩu sau đó, thông tin đăng nhập trong database cũ không tự đổi theo.
 
 ## 3. Chạy website
 
@@ -93,7 +122,7 @@ Không commit mật khẩu thật, connection string có mật khẩu, hoặc fi
 
 ## 7. Lỗi thường gặp
 
-- **Unable to connect / connection refused**: MySQL chưa chạy hoặc địa chỉ/cổng trong `ConnectionStrings:DefaultConnection` chưa đúng.
+- **Unable to connect / connection refused**: Docker Desktop hoặc container MySQL chưa chạy. Kiểm tra bằng `docker compose ps`, khởi động lại bằng `docker compose up -d`, và xác nhận cổng trong User Secrets khớp với `MYSQL_PORT`.
 - **Access denied**: sai tài khoản/mật khẩu MySQL hoặc tài khoản chưa có quyền tạo database.
 - **Đăng nhập admin không được**: kiểm tra `Admin:Username` và `Admin:Password`; sau khi đổi User Secrets, hãy dừng rồi chạy lại website.
 - **Ảnh không hiện**: kiểm tra `ImageUrl` có phải URL ảnh truy cập công khai hay không.
