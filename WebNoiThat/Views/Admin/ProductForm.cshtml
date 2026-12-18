@@ -1,0 +1,21 @@
+@model WebNoiThat.Models.Product
+@using WebNoiThat.Models
+@{
+    Layout = "_AdminLayout";
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Thêm sản phẩm" : "Sửa sản phẩm";
+    var categories = (IReadOnlyList<Category>)ViewBag.Categories;
+}
+<div class="admin-shell"><aside class="admin-sidebar"><a class="brand" href="/"><span class="brand-mark">m.</span><span>MỘC AN<small>FURNITURE STUDIO</small></span></a><div class="admin-caption">KHÔNG GIAN QUẢN TRỊ</div><nav class="admin-nav"><a asp-action="Index"><span>▦</span> Tổng quan</a><a class="admin-active" asp-action="Products"><span>▤</span> Sản phẩm</a><a asp-action="Categories"><span>◫</span> Danh mục</a></nav><div class="admin-sidebar-bottom"><a href="/" class="back-store">↗ <span>Xem website</span></a></div></aside>
+<div class="admin-main"><header class="admin-topbar"><div class="breadcrumbs">Mộc An <span>/</span> <a asp-action="Products">Sản phẩm</a> <span>/</span> <strong>@(isNew ? "Thêm mới" : "Chỉnh sửa")</strong></div><div class="admin-user"><span class="user-avatar">MA</span><span class="user-details"><strong>@User.Identity?.Name</strong><small>Quản trị viên</small></span></div></header>
+<main class="admin-content"><div class="admin-welcome"><div><div class="eyebrow"><span></span> THÔNG TIN SẢN PHẨM</div><h1>@(isNew ? "Thêm sản phẩm mới" : "Chỉnh sửa sản phẩm")</h1><p>Giá được hiển thị công khai; khách hàng liên hệ hotline để mua.</p></div></div>
+    <form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" class="product-edit-form"><input asp-for="Id" type="hidden"/><div asp-validation-summary="ModelOnly" class="form-validation"></div>
+        <div class="form-field"><label asp-for="Name">Tên sản phẩm</label><input asp-for="Name" placeholder="Ví dụ: Sofa Mây"/><span asp-validation-for="Name"></span></div>
+        <div class="form-row"><div class="form-field"><label asp-for="CategoryId">Danh mục</label><select asp-for="CategoryId"><option value="">-- Chọn danh mục --</option>@foreach (var category in categories) { <option value="@category.Id">@category.Name</option> }</select><span asp-validation-for="CategoryId"></span></div><div class="form-field"><label asp-for="Price">Giá niêm yết (VNĐ)</label><input asp-for="Price" type="number" min="0" step="1000" placeholder="18900000"/><span asp-validation-for="Price"></span></div></div>
+        <div class="form-field"><label asp-for="Subtitle">Mô tả ngắn</label><input asp-for="Subtitle" placeholder="Sofa phòng khách · Vải linen"/><span asp-validation-for="Subtitle"></span></div>
+        <div class="form-field"><label asp-for="ImageUrl">Đường dẫn hình ảnh</label><input asp-for="ImageUrl" placeholder="https://..."/><span asp-validation-for="ImageUrl"></span><small>Dùng đường dẫn ảnh công khai; ảnh sẽ hiển thị trên trang chủ.</small></div>
+        <div class="form-field"><label asp-for="Description">Mô tả chi tiết</label><textarea asp-for="Description" rows="4" placeholder="Thông tin chất liệu, kích thước, bảo hành..."></textarea><span asp-validation-for="Description"></span></div>
+        <label class="active-check"><input asp-for="IsActive"/> Hiển thị sản phẩm trên website</label>
+        <div class="form-actions"><a class="cancel-button" asp-action="Products">Hủy</a><button class="button button-dark" type="submit">@(isNew ? "Tạo sản phẩm" : "Lưu thay đổi") <span>→</span></button></div>
+    </form>
+</main></div></div>

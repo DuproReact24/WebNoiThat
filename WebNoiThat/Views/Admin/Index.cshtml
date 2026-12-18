@@ -1,0 +1,35 @@
+@model WebNoiThat.Models.AdminDashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản trị";
+}
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <a class="brand" href="/"><span class="brand-mark">m.</span><span>MỘC AN<small>FURNITURE STUDIO</small></span></a>
+        <div class="admin-caption">KHÔNG GIAN QUẢN TRỊ</div>
+        <nav class="admin-nav"><a class="admin-active" asp-action="Index"><span>▦</span> Tổng quan</a><a asp-action="Products"><span>▤</span> Sản phẩm <b>@Model.ProductCount</b></a><a asp-action="Categories"><span>◫</span> Danh mục</a></nav>
+        <div class="admin-sidebar-bottom"><div class="admin-help"><span>✳</span><strong>Hotline website</strong><small>Khách liên hệ trực tiếp</small><a href="tel:0901234567">0901 234 567 →</a></div><a href="/" class="back-store">↗ <span>Xem website</span></a></div>
+    </aside>
+    <div class="admin-main">
+        <header class="admin-topbar"><div class="breadcrumbs">Mộc An <span>/</span> <strong>Tổng quan</strong></div><div class="admin-user"><span class="user-avatar">MA</span><span class="user-details"><strong>@User.Identity?.Name</strong><small>Quản trị viên</small></span><form asp-action="Logout" method="post"><button class="admin-logout">Đăng xuất</button></form></div></header>
+        <main class="admin-content">
+            <div class="admin-welcome"><div><div class="eyebrow"><span></span> QUẢN LÝ CỬA HÀNG</div><h1>Chào bạn, @User.Identity?.Name <span>✳</span></h1><p>Thông tin sản phẩm được cập nhật trực tiếp từ cơ sở dữ liệu.</p></div><a class="button button-dark admin-add" asp-action="Create">＋ Thêm sản phẩm</a></div>
+            <section class="stats-grid">
+                <article class="stat-card"><div class="stat-top"><span>Tổng sản phẩm</span><span class="stat-icon">▤</span></div><strong>@Model.ProductCount</strong><small>Trong cơ sở dữ liệu</small><div class="stat-spark spark-one">▁▃▂▅▄▇▆</div></article>
+                <article class="stat-card"><div class="stat-top"><span>Đang hiển thị</span><span class="stat-icon green-icon">◉</span></div><strong>@Model.ActiveProductCount</strong><small>Sản phẩm trên website</small><div class="stat-spark spark-two">▂▄▃▅▃▆▇</div></article>
+                <article class="stat-card"><div class="stat-top"><span>Đang ẩn</span><span class="stat-icon amber-icon">◌</span></div><strong>@Model.HiddenProductCount</strong><small>Chưa hiển thị với khách</small><div class="stat-spark spark-three">▁▂▄▃▅▄▇</div></article>
+                <article class="stat-card"><div class="stat-top"><span>Danh mục</span><span class="stat-icon">◫</span></div><strong>@Model.CategoryCount</strong><small>Danh mục sản phẩm</small><div class="stat-spark spark-four">▃▃▄▅▅▆▆</div></article>
+            </section>
+            <section class="admin-panel product-panel" id="products"><div class="panel-heading"><div><h2>Sản phẩm cập nhật gần đây</h2><p>Giá và trạng thái đang dùng trên website</p></div><a asp-action="Products">Quản lý sản phẩm <span>→</span></a></div>
+                <div class="table-wrap"><table><thead><tr><th>SẢN PHẨM</th><th>DANH MỤC</th><th>GIÁ NIÊM YẾT</th><th>TRẠNG THÁI</th><th></th></tr></thead><tbody>
+                @foreach (var product in Model.RecentProducts)
+                {
+                    <tr><td><div class="table-product"><img src="@product.ImageUrl" alt=""/><span><strong>@product.Name</strong><small>SP-@product.Id.ToString("000") · Cập nhật @product.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy")</small></span></div></td><td>@product.Category?.Name</td><td><strong>@string.Format(System.Globalization.CultureInfo.GetCultureInfo("vi-VN"), "{0:N0}đ", product.Price)</strong></td><td><span class="status @(product.IsActive ? "status-on" : "status-draft")"><i></i>@(product.IsActive ? "Đang hiển thị" : "Đang ẩn")</span></td><td><a class="admin-row-edit" asp-action="Edit" asp-route-id="@product.Id">Sửa</a></td></tr>
+                }
+                @if (Model.RecentProducts.Count == 0) { <tr><td colspan="5" class="empty-cell">Chưa có sản phẩm. Hãy thêm sản phẩm đầu tiên.</td></tr> }
+                </tbody></table></div>
+            </section>
+            <div class="admin-footer-note">Mộc An Admin <span>·</span> Quản lý danh mục, giá và trạng thái hiển thị</div>
+        </main>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Đăng nhập quản trị";
+}
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Đăng nhập · Mộc An</title><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet"/><link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/></head>
+<body class="login-body"><main class="login-card"><a class="brand" href="/"><span class="brand-mark">m.</span><span>MỘC AN<small>FURNITURE STUDIO</small></span></a><div class="eyebrow"><span></span> KHU VỰC QUẢN TRỊ</div><h1>Chào mừng<br />bạn trở lại.</h1><p>Đăng nhập để quản lý sản phẩm và danh mục.</p>
+    @if (ViewBag.Error is not null) { <div class="login-error">@ViewBag.Error</div> }
+    <form asp-action="Login" method="post"><input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl"/><label for="username">Tên đăng nhập</label><input id="username" name="username" autocomplete="username" required/><label for="password">Mật khẩu</label><input id="password" name="password" type="password" autocomplete="current-password" required/><button class="button button-dark" type="submit">Đăng nhập <span>→</span></button></form><a class="login-back" href="/">← Quay lại website</a>
+</main></body></html>
